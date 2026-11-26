@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE WATCHED — 誰も見ていないのに</title>
+
+<style>
+:root {
+  --bg: #040507;
+  --panel: #090b0f;
+  --line: #1a2029;
+  --line-strong: #323c4a;
+  --text: #eef2f6;
+  --muted: #8f9aa8;
+  --dim: #525c6b;
+  --cyan: #64e3ea;
+  --amber: #e6a856;
+  --alert: #ff5a5f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  line-height: 1.85;
+  letter-spacing: 0.03em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+button, input {
+  font: inherit;
+}
+
+.page {
+  width: min(1320px, 92vw);
+  margin: 0 auto;
+  padding: 36px 0 96px;
+}
+
+/* HEADER */
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+/* =========================================================
+   1. ARTIST STATEMENT
+   ========================================================= */
+.statement-section {
+  padding: 56px 0 48px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: clamp(38px, 6.4vw, 80px);
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+  margin: 0;
+  color: var(--text);
+}
+
+.subtitle {
+  margin-top: 12px;
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.core-question {
+  margin-top: 36px;
+  padding-left: 20px;
+  border-left: 2px solid var(--alert);
+  font-size: clamp(20px, 2.8vw, 30px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.statement-body {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  max-width: 1060px;
+}
+
+.statement-col p {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  line-height: 2.05;
+  color: #bcc3ce;
+}
+
+.statement-col p:last-child {
+  margin-bottom: 0;
+}
+
+.statement-col strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.punch-banner {
+  margin-top: 32px;
+  padding: 18px 24px;
+  border: 1px solid var(--line-strong);
+  background: #080a0e;
+  font-size: clamp(14px, 1.5vw, 17px);
+  letter-spacing: 0.12em;
+  color: var(--amber);
+}
+
+/* =========================================================
+   2. SURVEILLANCE TERMINAL (INTERACTIVE SCREEN)
+   ========================================================= */
+.interactive-section {
+  margin-top: 8px;
+}
+
+.workspace {
+  border: 1px solid var(--line);
+  background: #020305;
+}
+
+.terminal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  border-bottom: 1px solid var(--line);
+}
+
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 480px;
+  background: #020305;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+
+canvas#stageCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* CENTER OVERLAY BEFORE START */
+.start-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 3, 5, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  z-index: 10;
+  transition: opacity 0.35s ease;
+}
+
+.start-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-kicker {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--alert);
+  margin-bottom: 14px;
+}
+
+.overlay-desc {
+  max-width: 500px;
+  font-size: 14.5px;
+  color: #cbd2dc;
+  margin: 0 0 28px;
+  line-height: 1.95;
+}
+
+.start-center-btn {
+  appearance: none;
+  background: var(--text);
+  color: #040507;
+  border: none;
+  padding: 15px 34px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.start-center-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* TOP TELEMETRY */
+.hud-top {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hud-pill {
+  background: rgba(4, 5, 7, 0.88);
+  border: 1px solid rgba(50, 60, 74, 0.85);
+  padding: 7px 13px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.hud-pill.state-detected {
+  border-color: var(--alert);
+  color: var(--alert);
+}
+
+.hud-pill.state-residual {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+/* RIGHT LOG CONSOLE (ALL JAPANESE) */
+.log-sidebar {
+  background: #06080b;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+  min-height: 480px;
+}
+
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.telemetry-box {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tele-cell {
+  background: #0a0d12;
+  border: 1px solid #161c24;
+  padding: 10px 11px;
+}
+
+.tele-cell small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.tele-cell strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.log-section-label {
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.log-feed {
+  margin: 6px 0 12px;
+  flex: 1;
+  overflow-y: auto;
+  max-height: 230px;
+  border-top: 1px solid #141920;
+  border-bottom: 1px solid #141920;
+  padding: 8px 0;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.log-entry {
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+  color: #aeb8c6;
+}
+
+.log-entry .ts {
+  color: var(--dim);
+  margin-right: 6px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.log-entry.ev-detect { color: var(--alert); font-weight: 500; }
+.log-entry.ev-track { color: var(--cyan); }
+.log-entry.ev-lost { color: var(--amber); font-weight: 500; }
+
+.log-footer-quote {
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--text);
+  padding-top: 4px;
+}
+
+/* CONTROLS */
+.controls {
+  padding: 14px 20px;
+  background: var(--panel);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ctrl-btn {
+  appearance: none;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  padding: 9px 15px;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.ctrl-btn:hover {
+  border-color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ctrl-btn.active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(100, 227, 234, 0.08);
+}
+
+.slider-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.slider-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: #06080b;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.slider-box input[type="range"] {
+  width: 85px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+/* 3 EXPLANATION CARDS */
+.explain-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border-top: 1px solid var(--line);
+}
+
+.explain-item {
+  background: var(--bg);
+  padding: 18px 20px;
+}
+
+.explain-step {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.explain-text {
+  font-size: 13px;
+  color: #aeb8c4;
+  line-height: 1.75;
+}
+
+/* FOOTER */
+footer {
+  margin-top: 84px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--dim);
+}
+
+video {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .terminal-grid,
+  .statement-body,
+  .explain-strip {
+    grid-template-columns: 1fr;
+  }
+  .stage-wrap {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    min-height: 360px;
+  }
+  .log-sidebar {
+    min-height: auto;
+  }
+  .slider-group {
+    margin-left: 0;
+  }
+}
+
+.workspace:fullscreen {
+  background: #020305;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px;
+}
+
+.workspace:fullscreen .terminal-grid {
+  flex: 1;
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="topline">
+    <span>NAKAJOX EXPERIMENT</span>
+    <span>NO. 005 // THE WATCHED</span>
+  </header>
+
+  <!-- =========================================================
+       1. ARTIST STATEMENT
+       ========================================================= -->
+  <section class="statement-section">
+    <div class="eyebrow">01 / ARTIST STATEMENT</div>
+    <h1>THE WATCHED</h1>
+    <div class="subtitle">誰も見ていないのに、あなたの存在だけがデータとして残り続ける</div>
+
+    <div class="core-question">
+      監視カメラが本当に見ているのは、あなたの「顔」ではなく「数値化された動き」である。
+    </div>
+
+    <div class="statement-body">
+      <div class="statement-col">
+        <p>
+          街や施設のセンサーの前に立つとき、私たちは「誰かに顔を見られている」と想像する。<br>
+          しかし現代の監視システムにとって、人間の表情そのものは重要ではない。システムが必要としているのは、<strong>「いつ・どこに・どれくらいの大きさの人がいて、どのルートを歩いたか」という行動データ</strong>だけである。
+        </p>
+        <p>
+          本作では、カメラが捉えたあなたの顔や部屋の映像をスクリーンから完全に消去する。<br>
+          画面に映るのは、システムがあなたの動きから抽出した<strong>「反応シルエット」と「移動した足跡（ルート）」</strong>だけである。
+        </p>
+      </div>
+      <div class="statement-col">
+        <p>
+          もっとも不気味なのは、あなたがカメラの前から立ち去った後に起きる現象である。<br>
+          現実の空間からあなたの身体が消えても、システムが記録した足跡とログはすぐには消えず、<strong>「不在の痕跡」としてスクリーン上にしばらく焼き付き続ける。</strong>
+        </p>
+        <p>
+          人間は去り、データだけが残る。<br>
+          ここは、あなたを「顔」ではなく「データ」として処理する社会の視線を可視化する装置である。
+        </p>
+      </div>
+    </div>
+
+    <div class="punch-banner">
+      あなたは見られているのではない。データとして処理されているのだ。
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. SURVEILLANCE TERMINAL
+       ========================================================= -->
+  <section class="interactive-section">
+    <div class="workspace" id="workspace">
+      <div class="terminal-grid">
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="stageCanvas" width="960" height="600"></canvas>
+
+          <div class="start-overlay" id="startOverlay">
+            <div class="overlay-kicker">カメラ映像は非表示 ／ 行動データのみ抽出</div>
+            <p class="overlay-desc">
+              センサーを起動しても、<strong>あなたの顔や部屋の映像は画面に一切映りません。</strong><br>
+              システムが検知した「あなたの動きのシルエット」と「歩いた足跡の線」だけが記録され、あなたが立ち去った後もしばらく残り続けます。
+            </p>
+            <button class="start-center-btn" id="startCenterBtn" type="button">センサーを起動する（映像は映りません）</button>
+          </div>
+
+          <div class="hud-top">
+            <div class="hud-pill" id="stateBadge">状態：待機中</div>
+            <div class="hud-pill">生映像：完全消去（保存 0%）</div>
+          </div>
+        </div>
+
+        <aside class="log-sidebar">
+          <div>
+            <div class="log-header">
+              <span>システム観測データ（リアルタイム）</span>
+              <span class="mono" id="sessionClock">00:00:00</span>
+            </div>
+
+            <div class="telemetry-box">
+              <div class="tele-cell">
+                <small>現在の中心位置（X, Y）</small>
+                <strong class="mono" id="telePos">--- , ---</strong>
+              </div>
+              <div class="tele-cell">
+                <small>動きの速さ</small>
+                <strong class="mono" id="teleVel">0.0 px/秒</strong>
+              </div>
+              <div class="tele-cell">
+                <small>反応している身体の割合</small>
+                <strong class="mono" id="teleMass">0.0 %</strong>
+              </div>
+              <div class="tele-cell">
+                <small>記録された足跡ポイント</small>
+                <strong class="mono" id="teleTrace">0 地点</strong>
+              </div>
+            </div>
+
+            <div class="log-section-label">自動記録ログ（新しい順）</div>
+            <div class="log-feed" id="logFeed">
+              <div class="log-entry"><span class="ts">起動</span> カメラ映像の出力を停止しました。</div>
+              <div class="log-entry"><span class="ts">待機</span> センサー範囲内の動きを監視中...</div>
+            </div>
+          </div>
+
+          <div class="log-footer-quote">
+            <span style="color:var(--cyan);">■ 青色</span> ＝ 今動いているあなたの反応<br>
+            <span style="color:var(--amber);">■ 橙色</span> ＝ 立ち去った後も残る「過去の足跡」
+          </div>
+        </aside>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn active" data-mode="matrix" type="button">01 / シルエット＋足跡ルート（標準）</button>
+        <button class="ctrl-btn" data-mode="trajectory" type="button">02 / 移動ルートのみ（どこを歩いたか）</button>
+        <button class="ctrl-btn" id="purgeBtn" type="button">記録データを消去する</button>
+        <button class="ctrl-btn" id="fullBtn" type="button">全画面表示</button>
+
+        <div class="slider-group">
+          <div class="slider-box" title="小さな動きまで拾うかどうか">
+            <span>動きの感度</span>
+            <input type="range" id="sensSlider" min="12" max="55" value="24">
+            <span id="sensVal">24</span>
+          </div>
+          <div class="slider-box" title="立ち去った後に足跡や影が残り続ける長さ">
+            <span>足跡が残る時間</span>
+            <input type="range" id="decaySlider" min="1" max="10" value="6">
+            <span id="decayVal">6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="explain-strip">
+        <div class="explain-item">
+          <div class="explain-step">仕組み 01 / なぜ折れ線が描かれるのか？</div>
+          <div class="explain-text">画面の折れ線は「あなたの身体の中心（重心）が移動した足跡」をつないだ地図です。左右に動いたり手を振ったりすると、その軌跡が番号つきの点として記録されます。</div>
+        </div>
+        <div class="explain-item">
+          <div class="explain-step">仕組み 02 / なぜ顔が映らないのか？</div>
+          <div class="explain-text">カメラの映像そのものは捨てて、「1コマ前と明るさが変わったマス目」だけを抜き出しているため、プライバシーを守りつつ動きの存在だけを浮かび上がらせます。</div>
+        </div>
+        <div class="explain-item">
+          <div class="explain-step">体験 03 / カメラの前からいなくなってみる</div>
+          <div class="explain-text">数秒動いたあと、画面の外へ隠れてみてください。あなたはもういないのに、最後の位置枠とオレンジ色の足跡データだけがしばらく画面に残り続けます。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>NAKAJOX EXPERIMENT 005 — THE WATCHED</span>
+    <span>© electriclady.xyz</span>
+  </footer>
+
+</div>
+
+<video id="video" autoplay playsinline muted></video>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("stageCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const workspace = document.getElementById("workspace");
+  const startOverlay = document.getElementById("startOverlay");
+  const startCenterBtn = document.getElementById("startCenterBtn");
+  const stateBadge = document.getElementById("stateBadge");
+  const sessionClock = document.getElementById("sessionClock");
+
+  const telePos = document.getElementById("telePos");
+  const teleVel = document.getElementById("teleVel");
+  const teleMass = document.getElementById("teleMass");
+  const teleTrace = document.getElementById("teleTrace");
+  const logFeed = document.getElementById("logFeed");
+
+  const modeBtns = document.querySelectorAll("[data-mode]");
+  const purgeBtn = document.getElementById("purgeBtn");
+  const fullBtn = document.getElementById("fullBtn");
+  const sensSlider = document.getElementById("sensSlider");
+  const sensVal = document.getElementById("sensVal");
+  const decaySlider = document.getElementById("decaySlider");
+  const decayVal = document.getElementById("decayVal");
+
+  const W = 960;
+  const H = 600;
+
+  // 64 x 40 spatial sensor grid
+  const GW = 64;
+  const GH = 40;
+  const G_TOTAL = GW * GH;
+
+  const procCanvas = document.createElement("canvas");
+  procCanvas.width = GW;
+  procCanvas.height = GH;
+  const procCtx = procCanvas.getContext("2d", { willReadFrequently: true });
+
+  let prevGray = null;
+  const instantField = new Float32Array(G_TOTAL);
+  const residualField = new Float32Array(G_TOTAL);
+
+  // Trajectory footprint nodes
+  const traceNodes = [];
+  const MAX_NODES = 120;
+  let stepCounter = 1;
+
+  let cameraReady = false;
+  let viewMode = "matrix"; // "matrix" | "trajectory"
+  let threshold = Number(sensSlider.value);
+  let decaySetting = Number(decaySlider.value);
+
+  let subjectState = "IDLE"; // "IDLE" | "DETECTED" | "RESIDUAL"
+  let lastSeenTime = 0;
+  let prevCentroid = null;
+  let smoothBox = null;
+  let subjectIdCounter = 1;
+  let currentSubjectId = "対象-01";
+  let lastTrackLogTime = 0;
+
+  sensSlider.addEventListener("input", () => {
+    threshold = Number(sensSlider.value);
+    sensVal.textContent = threshold;
+  });
+
+  decaySlider.addEventListener("input", () => {
+    decaySetting = Number(decaySlider.value);
+    decayVal.textContent = decaySetting;
+  });
+
+  modeBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      modeBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      viewMode = btn.dataset.mode;
+    });
+  });
+
+  purgeBtn.addEventListener("click", () => {
+    residualField.fill(0);
+    instantField.fill(0);
+    traceNodes.length = 0;
+    stepCounter = 1;
+    smoothBox = null;
+    prevCentroid = null;
+    subjectState = "IDLE";
+    pushLog("記録データをすべて消去しました。", "ev-lost");
+  });
+
+  fullBtn.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      workspace.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    fullBtn.textContent = document.fullscreenElement ? "全画面を終了" : "全画面表示";
+  });
+
+  function formatTime(date = new Date()) {
+    return date.toTimeString().slice(0, 8);
+  }
+
+  function pushLog(msg, cls = "") {
+    const div = document.createElement("div");
+    div.className = `log-entry ${cls}`;
+    div.innerHTML = `<span class="ts">${formatTime()}</span> ${msg}`;
+    logFeed.prepend(div);
+    while (logFeed.children.length > 32) {
+      logFeed.removeChild(logFeed.lastChild);
+    }
+  }
+
+  function sampleSensorGrid() {
+    procCtx.save();
+    procCtx.translate(GW, 0);
+    procCtx.scale(-1, 1);
+    procCtx.drawImage(video, 0, 0, GW, GH);
+    procCtx.restore();
+
+    const raw = procCtx.getImageData(0, 0, GW, GH).data;
+    const currGray = new Float32Array(G_TOTAL);
+
+    for (let i = 0; i < G_TOTAL; i++) {
+      const p = i * 4;
+      currGray[i] = 0.299 * raw[p] + 0.587 * raw[p + 1] + 0.114 * raw[p + 2];
+    }
+
+    if (!prevGray) {
+      prevGray = currGray;
+      return;
+    }
+
+    const decayRate = 0.94 + (decaySetting / 10) * 0.054;
+
+    let activeCells = 0;
+    let sumX = 0;
+    let sumY = 0;
+    let sumW = 0;
+    let minX = GW, maxX = 0, minY = GH, maxY = 0;
+
+    for (let y = 0; y < GH; y++) {
+      for (let x = 0; x < GW; x++) {
+        const i = y * GW + x;
+        const diff = Math.abs(currGray[i] - prevGray[i]);
+
+        if (diff > threshold) {
+          const energy = Math.min(1.0, (diff - threshold) / 45);
+          instantField[i] = energy;
+          residualField[i] = Math.min(1.0, Math.max(residualField[i], energy * 0.95));
+
+          activeCells++;
+          sumX += x * energy;
+          sumY += y * energy;
+          sumW += energy;
+
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        } else {
+          instantField[i] *= 0.65;
+          residualField[i] *= decayRate;
+          if (residualField[i] < 0.015) residualField[i] = 0;
+        }
+      }
+    }
+
+    prevGray = currGray;
+
+    const now = performance.now();
+    const massRatio = (activeCells / G_TOTAL) * 100;
+
+    if (activeCells >= 6 && sumW > 0) {
+      const cx = (sumX / sumW) / GW;
+      const cy = (sumY / sumW) / GH;
+      const pxX = Math.round(cx * W);
+      const pxY = Math.round(cy * H);
+
+      let velocity = 0;
+      if (prevCentroid) {
+        velocity = Math.hypot(pxX - prevCentroid.x, pxY - prevCentroid.y) * 30;
+      }
+      prevCentroid = { x: pxX, y: pxY };
+
+      const bx = (minX / GW) * W;
+      const by = (minY / GH) * H;
+      const bw = Math.max(54, ((maxX - minX + 1) / GW) * W);
+      const bh = Math.max(72, ((maxY - minY + 1) / GH) * H);
+
+      if (!smoothBox) {
+        smoothBox = { x: bx, y: by, w: bw, h: bh };
+      } else {
+        smoothBox.x += (bx - smoothBox.x) * 0.28;
+        smoothBox.y += (by - smoothBox.y) * 0.28;
+        smoothBox.w += (bw - smoothBox.w) * 0.28;
+        smoothBox.h += (bh - smoothBox.h) * 0.28;
+      }
+
+      // Record footprint node only when moved noticeably so path looks clean and readable
+      const lastNode = traceNodes[traceNodes.length - 1];
+      if (!lastNode || Math.hypot(pxX - lastNode.x, pxY - lastNode.y) > 18) {
+        traceNodes.push({
+          x: pxX,
+          y: pxY,
+          step: stepCounter++,
+          life: 1.0
+        });
+        if (traceNodes.length > MAX_NODES) traceNodes.shift();
+      }
+
+      if (subjectState !== "DETECTED") {
+        if (subjectState === "IDLE") {
+          currentSubjectId = `対象-${String(subjectIdCounter++).padStart(2, "0")}`;
+          stepCounter = 1;
+        }
+        subjectState = "DETECTED";
+        pushLog(`【検知】人物を確認しました（${currentSubjectId}）`, "ev-detect");
+        pushLog(`座標 (${pxX}, ${pxY}) の追跡を開始`, "ev-track");
+      } else if (now - lastTrackLogTime > 2600) {
+        pushLog(`移動中：位置 (${pxX}, ${pxY}) ／ 速度 ${Math.round(velocity)}`, "ev-track");
+        lastTrackLogTime = now;
+      }
+
+      lastSeenTime = now;
+
+      telePos.textContent = `${String(pxX).padStart(3, "0")} , ${String(pxY).padStart(3, "0")}`;
+      teleVel.textContent = `${Math.round(velocity)} px/秒`;
+      teleMass.textContent = `${massRatio.toFixed(1)} %`;
+    } else {
+      if (subjectState === "DETECTED" && now - lastSeenTime > 900) {
+        subjectState = "RESIDUAL";
+        prevCentroid = null;
+        pushLog(`【ロスト】${currentSubjectId} が範囲外へ移動しました`, "ev-lost");
+        pushLog(`※足跡データのみ画面に残存しています`, "ev-lost");
+      }
+
+      telePos.textContent = "--- , ---";
+      teleVel.textContent = "0 px/秒";
+      teleMass.textContent = "0.0 %";
+    }
+
+    const nodeDecay = 0.002 + (11 - decaySetting) * 0.0014;
+    for (let i = traceNodes.length - 1; i >= 0; i--) {
+      traceNodes[i].life -= nodeDecay;
+      if (traceNodes[i].life <= 0) {
+        traceNodes.splice(i, 1);
+      }
+    }
+
+    if (subjectState === "RESIDUAL" && traceNodes.length === 0) {
+      subjectState = "IDLE";
+      smoothBox = null;
+      pushLog("残存データが消滅しました（監視待機中）", "");
+    }
+
+    teleTrace.textContent = `${traceNodes.length} 地点`;
+  }
+
+  function renderFrame() {
+    sessionClock.textContent = formatTime();
+
+    ctx.fillStyle = "#020305";
+    ctx.fillRect(0, 0, W, H);
+
+    const cellW = W / GW;
+    const cellH = H / GH;
+
+    // 1. Background spatial grid
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += cellW * 4) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+    }
+    for (let y = 0; y <= H; y += cellH * 4) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+    }
+    ctx.stroke();
+
+    if (cameraReady && video.readyState >= 2) {
+      sampleSensorGrid();
+
+      if (subjectState === "DETECTED") {
+        stateBadge.textContent = `状態：【検知中】${currentSubjectId} を追跡しています`;
+        stateBadge.className = "hud-pill state-detected";
+      } else if (subjectState === "RESIDUAL") {
+        stateBadge.textContent = "状態：【対象不在】立ち去った後の足跡データが残存中";
+        stateBadge.className = "hud-pill state-residual";
+      } else {
+        stateBadge.textContent = "状態：空間をスキャン中（動きなし）";
+        stateBadge.className = "hud-pill";
+      }
+
+      // 2. Render silhouette reaction blocks
+      for (let y = 0; y < GH; y++) {
+        for (let x = 0; x < GW; x++) {
+          const i = y * GW + x;
+          const res = residualField[i];
+          const inst = instantField[i];
+          if (res <= 0.015 && inst <= 0.015) continue;
+
+          const px = x * cellW;
+          const py = y * cellH;
+
+          if (viewMode === "matrix") {
+            if (res > 0.02) {
+              ctx.fillStyle = `rgba(230, 168, 86, ${res * 0.28})`;
+              ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
+            }
+            if (inst > 0.05) {
+              ctx.fillStyle = `rgba(100, 227, 234, ${Math.min(0.92, inst * 0.9)})`;
+              const pad = (1 - inst) * 3 + 1.5;
+              ctx.fillRect(px + pad, py + pad, Math.max(2, cellW - pad * 2), Math.max(2, cellH - pad * 2));
+            }
+          }
+        }
+      }
+
+      // 3. Render footprint route (polyline connecting where the person moved)
+      if (traceNodes.length > 0) {
+        ctx.save();
+        const isLost = subjectState === "RESIDUAL";
+
+        if (traceNodes.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(traceNodes[0].x, traceNodes[0].y);
+          for (let i = 1; i < traceNodes.length; i++) {
+            ctx.lineTo(traceNodes[i].x, traceNodes[i].y);
+          }
+          ctx.strokeStyle = isLost ? "rgba(230, 168, 86, 0.8)" : "rgba(100, 227, 234, 0.75)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Draw numbered footprint dots so viewer immediately understands it's their movement path
+        for (let i = 0; i < traceNodes.length; i++) {
+          const n = traceNodes[i];
+          ctx.fillStyle = isLost
+            ? `rgba(230, 168, 86, ${n.life})`
+            : `rgba(100, 227, 234, ${n.life})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, i === traceNodes.length - 1 ? 5 : 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (i === 0 || i === traceNodes.length - 1 || i % 5 === 0) {
+            ctx.font = "11px sans-serif";
+            ctx.fillText(`足跡#${n.step}`, n.x + 7, n.y - 5);
+          }
+        }
+        ctx.restore();
+      }
+
+      // 4. Target lock-on frame
+      if (smoothBox && (subjectState === "DETECTED" || subjectState === "RESIDUAL")) {
+        const isLost = subjectState === "RESIDUAL";
+        const color = isLost ? "rgba(230, 168, 86, 0.9)" : "rgba(255, 90, 95, 0.95)";
+        const { x, y, w, h } = smoothBox;
+        const cx = x + w * 0.5;
+        const cy = y + h * 0.5;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+
+        const b = 18;
+        ctx.beginPath();
+        ctx.moveTo(x, y + b); ctx.lineTo(x, y); ctx.lineTo(x + b, y);
+        ctx.moveTo(x + w - b, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + b);
+        ctx.moveTo(x, y + h - b); ctx.lineTo(x, y + h); ctx.lineTo(x + b, y + h);
+        ctx.moveTo(x + w - b, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - b);
+        ctx.stroke();
+
+        // Center mark
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, cy); ctx.lineTo(cx + 10, cy);
+        ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy + 10);
+        ctx.stroke();
+
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillStyle = color;
+        const tag = isLost
+          ? `【不在】最後に見つかった位置 (${Math.round(cx)}, ${Math.round(cy)})`
+          : `【検知中】${currentSubjectId} の中心 (${Math.round(cx)}, ${Math.round(cy)})`;
+        ctx.fillText(tag, Math.max(12, x), Math.max(46, y - 10));
+        ctx.restore();
+      }
+    }
+
+    // Bottom statement
+    ctx.save();
+    ctx.font = "12px sans-serif";
+    ctx.fillStyle = "rgba(238, 242, 246, 0.35)";
+    ctx.textAlign = "center";
+    ctx.fillText("あなたは見られているのではない。データとして処理されているのだ。", W * 0.5, H - 16);
+    ctx.restore();
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  startCenterBtn.addEventListener("click", async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 320 }, height: { ideal: 200 }, facingMode: "user" },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+      cameraReady = true;
+      startOverlay.classList.add("hidden");
+      pushLog("センサー起動完了（カメラ生映像は非表示）", "ev-track");
+    } catch (err) {
+      alert("カメラへのアクセスが許可されませんでした。ブラウザの権限設定を確認してください。");
+    }
+  });
+
+  requestAnimationFrame(renderFrame);
+});
+</script>
+</body>
+</html>
